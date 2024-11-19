@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) { exit; }
 * Plugin Name:  atec Cache APCu
 * Plugin URI: https://atecplugins.com/
 * Description: APCu object-cache and the only APCu based page-cache plugin available.
-* Version: 2.1.2
+* Version: 2.1.4
 * Requires at least: 5.2
 * Tested up to: 6.7
 * Requires PHP: 7.4
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) { exit; }
 * Text Domain:  atec-cache-apcu
 */
 
-wp_cache_set('atec_wpca_version','2.1.2');
+wp_cache_set('atec_wpca_version','2.1.4');
 
 $atec_wpca_apcu_enabled=extension_loaded('apcu') && apcu_enabled();
 $atec_wpca_settings=get_option('atec_WPCA_settings',[]);

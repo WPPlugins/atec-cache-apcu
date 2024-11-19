@@ -3,7 +3,7 @@ if (!defined( 'ABSPATH' )) { exit; }
 
 class ATEC_APCu_info { function __construct($wpc_tools) {	
 	
-$apcu_cache=file_exists('apcu_cache_info')?apcu_cache_info(true):false;
+$apcu_cache=function_exists('apcu_cache_info')?apcu_cache_info(true):false;
 if ($apcu_cache)
 {
 	$apcu_mem	= apcu_sma_info();

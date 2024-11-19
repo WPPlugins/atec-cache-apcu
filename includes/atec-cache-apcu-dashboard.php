@@ -64,7 +64,8 @@ echo '
 	elseif ($nav=='Cache')
 	{
 
-		atec_little_block('APCu & WP '.__('Object Cache','atec-cache-apcu'));
+		$arr=array('Zlib'=>ini_get('zlib.output_compression')?'#yes-alt':'#dismiss');
+		atec_little_block_with_info('APCu & WP '.__('Object Cache','atec-cache-apcu'), $arr);
 		$atec_wpca_key='atec_wpca_key';
 
 		global $atec_wpca_apcu_enabled;
@@ -103,11 +104,11 @@ echo '
 					<h4>APCu Cache'; $wpc_tools->enabled($atec_wpca_apcu_enabled);
 					echo ($atec_wpca_apcu_enabled?'<a title="'.esc_attr__('Empty cache','atec-cache-apcu').'" class="atec-right button" id="APCu_flush" href="'.esc_url($url).'&flush=APCu_Cache&nav=Cache&_wpnonce='.esc_attr($nonce).'"><span class="'.esc_attr(atec_dash_class('trash')).'"></span> '.esc_attr__('Flush','atec-cache-apcu').'</a>':''),
 					'</h4><hr>';
-					if ($atec_wpca_apcu_enabled) { require_once('atec-APCu-info.php'); new ATEC_APCu_info($wpc_tools); }
+					if ($atec_wpca_apcu_enabled) { @require_once('atec-APCu-info.php'); new ATEC_APCu_info($wpc_tools); }
 					else 
 					{
 						$wpc_tools->p('APCu '.esc_attr__('extension is NOT installed/enabled','atec-cache-apcu'));
-						echo '<div class="atec-mt-5">'; require_once('atec-APCu-help.php'); echo '</div>';
+						echo '<div class="atec-mt-5">'; @require_once('atec-APCu-help.php'); echo '</div>';
 					}
 				echo '
 				</div>';
