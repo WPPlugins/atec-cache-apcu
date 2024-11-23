@@ -8,13 +8,13 @@ function atec_wpca_settings_fields()
     $section			= $page_slug.'_section';
 	$options			= get_option($option_group,[]);
 
-	if (!defined('ATEC_CHECK_INC')) require_once('atec-check.php');
+	if (!defined('ATEC_CHECK_INC')) @require_once('atec-check.php');
 
 	// ** flush the pcache if pcache settings change ** //
-	if (str_contains(add_query_arg(null,null),'settings-updated=true')) 
+	if (str_contains(atec_query(),'settings-updated=true')) 
 	{
 		if (get_option('atec_wpca_last_cache')!==($options['cache']??false)) 
-		{ require_once('atec-cache-apcu-pcache-tools.php'); atec_wpca_delete_page_cache_all(); };
+		{@require_once(__DIR__.'/atec-cache-apcu-pcache-tools.php'); atec_wpca_delete_page_cache_all(); };
 		if (($options['salt']??'')==='') 	{ $options['salt']=hash('crc32', get_bloginfo(), FALSE); update_option($option_group,$options); }
 				
 		if (atec_check_license())

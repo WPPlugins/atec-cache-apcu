@@ -3,6 +3,7 @@ if (!defined( 'ABSPATH' )) { exit; }
 
 function atec_wpca_page_buffer_callback($buffer, $suffix, $id, $hash)
 {
+	if (strlen($buffer)<1024) return $buffer;
     $gzip=false; $compressed=''; $debug=''; $debugLen=0;
 	global $atec_wpca_settings;
 	$key='atec_WPCA_'.($atec_wpca_settings['salt']??'').'_';

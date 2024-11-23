@@ -16,53 +16,121 @@ class ATEC_OPcache_info { function __construct($op_conf,$op_status,$opcache_file
 	else
 	{
 		$opStats=isset($op_status['opcache_statistics']); $percent=0;
-		if ($opStats)
-		{
-			$total	= $op_status['opcache_statistics']['hits']+$op_status['opcache_statistics']['misses']+0.001;
-			$hits		= $op_status['opcache_statistics']['hits']*100/$total;
-			$misses	= $op_status['opcache_statistics']['misses']*100/$total;
-			$percent	= $op_status['memory_usage']['used_memory']*100/$op_conf['directives']['opcache.memory_consumption'];
-		}
-		$shutdown=ini_get('opcache.fast_shutdown')?' | <span title="opcache.fast_shutdown">'.ini_get('opcache.fast_shutdown'):'';
-		
 		if ($op_conf)
 		{
-			echo'
+			echo '
 			<table class="atec-table atec-table-tiny atec-table-td-first">
-			<tbody>
-				<tr><td>'.esc_attr__('Version','atec-cache-apcu').':</td><td>',esc_attr($op_conf['version']['version']), esc_attr($shutdown),'</td></tr>
-				<tr><td>'.esc_attr__('Max. files','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.max_accelerated_files']),'</td></tr>
-				<tr><td>'.esc_attr__('Strings','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.interned_strings_buffer']),' MB</td></tr>
-				<tr><td>'.esc_attr__('Revalidate','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.revalidate_freq']),' s</td></tr>
-				<tr><td>'.esc_attr__('Memory','atec-cache-apcu').':</td><td>',esc_attr(size_format($op_conf['directives']['opcache.memory_consumption'])),'</td></tr>';
+				<tbody>
+				<tr><td>',esc_attr__('Memory','atec-cache-apcu'),':</td><td>',esc_attr(size_format($op_conf['directives']['opcache.memory_consumption'])),'</td><td></td></tr>';
 				if ($opStats)
 				{
-				echo '
-				<tr><td>'.esc_attr__('Used','atec-cache-apcu').':</td><td>',esc_attr(size_format($op_status['memory_usage']['used_memory']),' '.sprintf(" (%.1f%%)",$percent)),'</td></tr>
-				<tr><td>'.esc_attr__('Items','atec-cache-apcu').':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['num_cached_scripts']+$op_status['opcache_statistics']['num_cached_keys'])),'</td></tr>
-				<tr><td>'.esc_attr__('Hits','atec-cache-apcu').':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['hits']).sprintf(" (%.1f%%)",$hits)),'</td></tr>
-				<tr><td>'.esc_attr__('Misses','atec-cache-apcu').':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['misses']).sprintf(" (%.1f%%)",$misses)),'</td></tr>';
+					$totalStats 	= $op_status['opcache_statistics']['hits']+$op_status['opcache_statistics']['misses']+0.001;
+					$hits				= $op_status['opcache_statistics']['hits']/$totalStats*100;
+					$misses		= $op_status['opcache_statistics']['misses']/$totalStats*100;
+					
+					$totalMem	= $op_status['memory_usage']['used_memory']+$op_status['memory_usage']['free_memory'];
+					$percent		= $op_status['memory_usage']['used_memory']/$totalMem*100;
+
+					echo '
+					<tr><td>',esc_attr__('&nbsp;&nbsp;Real','atec-cache-apcu'),':</td>
+						<td>',esc_attr(size_format($totalMem)), '</small></td><td></td></tr>
+					<tr><td>',esc_attr__('&nbsp;&nbsp;Used','atec-cache-apcu'),':</td>
+						<td>',esc_attr(size_format($op_status['memory_usage']['used_memory'])), '</td>
+						<td><small>', esc_attr(sprintf("%.1f%%",$percent)), '</small></td></tr>
+					<tr><td>',esc_attr__('&nbsp;&nbsp;Free','atec-cache-apcu'),':</td>
+						<td>',esc_attr(size_format($op_status['memory_usage']['free_memory'])),'</td><td></td></tr>
+					<tr><td>',esc_attr__('&nbsp;&nbsp;Wasted','atec-cache-apcu'),':</td>
+						<td>',esc_attr(size_format($op_status['memory_usage']['wasted_memory'])),'</td><td></td></tr>';
+					atec_empty_TR();
+					echo '
+					<tr><td>',esc_attr__('&nbsp;&nbsp;Hits','atec-cache-apcu'),':</td>
+						<td>',esc_attr(number_format($op_status['opcache_statistics']['hits'])), '</td>
+						<td><small>', esc_attr(sprintf("%.1f%%",$hits)), '</small></td></tr>
+					<tr><td>',esc_attr__('&nbsp;&nbsp;Misses','atec-cache-apcu'),':</td>
+						<td>',esc_attr(number_format($op_status['opcache_statistics']['misses'])), '</td>
+						<td><small>', esc_attr(sprintf("%.1f%%",$misses)), '</small></td></tr>';
 				}
+				echo '
+				</tbody>
+			</table>';
+		
+			if ($opStats)
+			{
+				$wpc_tools->usage($percent);	
+				$wpc_tools->hitrate($hits,$misses);
+				if ($percent>90) $wpc_tools->error('', esc_attr__('OPcache usage is beyond 90%. Please consider increasing the „memory_consumption“ option','atec-cache-apcu'));
+			}
+			else
+			{ 
+				echo '
+				<p>OPcache ', esc_attr__('statistics is not available','atec-cache-apcu'), ',<br>';
+					$disable_functions=str_contains(strtolower(ini_get('disabled_function')),'opcache_get_status');
+					echo $disable_functions?esc_attr__('"opcache_get_status" is a disabled function.','atec-cache-apcu'):esc_attr__('Maybe opcache_get_status is a disabled_function','atec-cache-apcu');
+				echo '
+				</p>';
+			}
+			
 			echo '
-			</tbody>
+			<table class="atec-table atec-table-tiny atec-table-td-first">
+				<tbody>
+					<tr><td>',esc_attr__('Strings','atec-cache-apcu'),':</td>
+						<td>',esc_attr($op_conf['directives']['opcache.interned_strings_buffer']),' MB</td><td></td></tr>';
+					if ($opStats)
+					{
+						$percentStrings = $op_status['interned_strings_usage']['used_memory']*100/$op_status['interned_strings_usage']['buffer_size'];
+						echo '
+						<tr><td>',esc_attr__('&nbsp;&nbsp;Used','atec-cache-apcu'),':</td>
+							<td>',esc_attr(size_format($op_status['interned_strings_usage']['used_memory'])), '</td>
+							<td><small>', esc_attr(sprintf("%.1f%%",$percentStrings)), '</small></td></tr>';
+					}
+				echo '
+				</tbody>
+			</table>';
+			
+			atec_help('OPcache','OPcache explained');
+			echo '<div id="OPcache_help" class="atec-help atec-dn">OPcache improves PHP performance by storing precompiled script bytecode in shared memory, thereby removing the need for PHP to load and parse scripts on each request.</div>';
+			
+			echo '
+			</div>
+			<div class="atec-border-white">
+			<h4>OPcache ', esc_attr__('Details','atec-cache-apcu'), '</h4><hr>
+			<table class="atec-table atec-table-tiny atec-table-td-first">
+				<tbody>
+					<tr><td>',esc_attr__('Version','atec-cache-apcu').':</td><td>',esc_attr($op_conf['version']['version']), '</td></tr>
+					<tr><td>',esc_attr__('Revalidate freq.','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.revalidate_freq']),' s</td></tr>
+					<tr><td>',esc_attr__('Validate TS.','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.validate_timestamps']?'On':'Off'),'</td></tr>
+
+					<tr><td>',esc_attr__('Override','atec-cache-apcu').':</td>
+					<td class="', $op_conf['directives']['opcache.enable_file_override']?'atec-green':'atec-red', '">',esc_attr($op_conf['directives']['opcache.enable_file_override']?'On':'Off'),'</td></tr>
+					
+					<tr><td>',esc_attr__('Comments','atec-cache-apcu').':</td>
+					<td class="', (!$op_conf['directives']['opcache.save_comments']?'atec-green':'atec-red'), '">',esc_attr($op_conf['directives']['opcache.save_comments']?'On':'Off'),'</td></tr>
+					
+					<tr><td>',esc_attr__('Max waste','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.max_wasted_percentage']),'</td></tr>
+					
+					<tr><td>',esc_attr__('Consistency','atec-cache-apcu').':</td>
+					<td class="', ($op_conf['directives']['opcache.consistency_checks']?'atec-red':'atec-green'), '">',esc_attr($op_conf['directives']['opcache.consistency_checks']?'On':'Off'),'</td></tr>
+					
+				</tbody>
+			</table>
+			<table class="atec-table atec-table-tiny atec-table-td-first">
+				<tbody>
+					<tr><td>',esc_attr__('Max acc. files','atec-cache-apcu').':</td><td>',esc_attr($op_conf['directives']['opcache.max_accelerated_files']),'</td></tr>';
+					if ($opStats)
+					{
+						echo '
+						<tr><td>',esc_attr__('&nbsp;&nbsp;Max real','atec-cache-apcu'),':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['max_cached_keys'])),'</td></tr>';
+						atec_empty_tr();
+						echo '
+						<tr><td>',esc_attr__('&nbsp;&nbsp;Scripts cached','atec-cache-apcu'),':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['num_cached_scripts'])),'</td></tr>
+						<tr><td>',esc_attr__('&nbsp;&nbsp;Keys cached','atec-cache-apcu'),':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['num_cached_keys'])),'</td></tr>
+						<tr><td>',esc_attr__('&nbsp;&nbsp;Total cached','atec-cache-apcu'),':</td><td>',esc_attr(number_format($op_status['opcache_statistics']['num_cached_scripts']+$op_status['opcache_statistics']['num_cached_keys'])),'</td></tr>';
+					}
+				echo '
+				</tbody>
 			</table>';
 		}
 
-		if ($opStats)
-		{
-			$wpc_tools->usage($percent);	
-			$wpc_tools->hitrate($hits,$misses);
-			if ($percent>90) $wpc_tools->error('', esc_attr__('OPcache usage is beyond 90%. Please consider increasing the „memory_consumption“ option','atec-cache-apcu'));
-		}
-		else 
-		{ 
-			echo '
-			<p>OPcache ', esc_attr__('statistics is not available','atec-cache-apcu'), '.<br>';
-				$disable_functions=str_contains(strtolower(ini_get('disabled_function')),'opcache_get_status');
-				echo $disable_functions?esc_attr__('"opcache_get_status" is a disabled function.','atec-cache-apcu'):esc_attr__('Maybe opcache_get_status is a disabled_function','atec-cache-apcu');
-			echo '
-			</p>';
-		}
 	}	
 	
 }}

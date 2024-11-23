@@ -2,9 +2,9 @@
 Contributors: DocJoJo
 Tags: APCu object-cache and the only APCu based page-cache plugin available.
 Requires at least: 5.2
-Tested up to: 6.7
+Tested up to: 6.7.1
 Requires PHP: 7.4
-Stable tag: 2.1.4
+Stable tag: 2.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,18 @@ If you use WP-CLI to run .php scripts, please set "apc.enable_cli=1" in your php
 6. Cache comparison (APCu, Redis, Memcached)
 
 == Changelog ==
+
+= 2.1.8 [2024.11.23] =
+* Fixed admin Flush button
+
+= 2.1.7 [2024.11.22] =
+* Optimized atec-*-install.php routine
+
+= 2.1.6 [2024.11.21] =
+* JIT issue fixed
+
+= 2.1.5 [2024.11.21] =
+* Improved OPC stats
 
 = 2.1.3, 2.1.4 [2024.11.18] =
 * if (file_exists($include)) @include_once($include);

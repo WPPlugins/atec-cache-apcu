@@ -25,9 +25,9 @@ class ATEC_apcu_groups {
 				{
 					$c++;
 					echo '<tr>
-							<td class="atec-nowrap">', esc_attr($c), '</td>
+							<td>', esc_attr($c), '</td>
 							<td class="atec-anywrap">'; echo esc_attr(str_replace(WP_APCU_KEY_SALT,'*',$entry['key'])); echo '</td>
-							<td class="atec-nowrap">', esc_html($entry['num_hits']), '</td>
+							<td>', esc_html($entry['num_hits']), '</td>
 							<td class="atec-nowrap">', esc_html(size_format($entry['mem_size'])), '</td>
 							<td class="atec-anywrap">', esc_html(htmlentities(substr(serialize($entry['value']),0,128))), '</td>
 						</tr>';
@@ -50,10 +50,9 @@ class ATEC_apcu_groups {
 				{
 					if (!str_starts_with($entry['key'],'atec_WPCA_')) continue;
 					$c++;
-					preg_match($reg_apcu, $entry['key'], $match);
 					echo '<tr>
 							<td class="atec-nowrap">', esc_attr($c), '</td>
-							<td class="atec-anywrap ', (isset($match[0])?'atec-blue':''), '">', esc_attr($entry['key']), '</td>
+							<td class="atec-anywrap ', (preg_match($reg_apcu, $entry['key'])?'atec-violet':''), '">', esc_attr($entry['key']), '</td>
 							<td class="atec-anywrap">', esc_attr($entry['key']), '</td>
 							<td class="atec-nowrap">', esc_html($entry['num_hits']), '</td>
 							<td class="atec-nowrap">', esc_html(size_format($entry['mem_size'])), '</td>

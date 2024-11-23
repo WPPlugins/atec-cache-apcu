@@ -1,6 +1,6 @@
 <?php
 if (!defined( 'ABSPATH' )) { exit; }
-if (!class_exists('ATEC_wpc_tools')) require_once('atec-wpc-tools.php');
+if (!class_exists('ATEC_wpc_tools')) @require_once('atec-wpc-tools.php');
 
 class ATEC_wpcu_settings { function __construct() {
 

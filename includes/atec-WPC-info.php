@@ -12,8 +12,10 @@ if (isset($wp_object_cache->cache_hits))
 	echo'
 	<table class="atec-table atec-table-tiny atec-table-td-first">
 		<tbody>
-			<tr><td>', esc_attr__('Hits','atec-cache-apcu'), ':</td><td>', esc_attr(number_format($wp_object_cache->cache_hits).sprintf(" (%.1f%%)",$hits)), '</td></tr>
-			<tr><td>', esc_attr__('Misses','atec-cache-apcu'), ':</td><td>', esc_attr(number_format($wp_object_cache->cache_misses).sprintf(" (%.1f%%)",$misses)), '</td></tr>
+			<tr><td>', esc_attr__('Hits','atec-cache-apcu'), ':</td>
+				<td>', esc_attr(number_format($wp_object_cache->cache_hits)), '</td><td><small>', esc_attr(sprintf("%.1f%%",$hits)), '</small></td></tr>
+			<tr><td>', esc_attr__('Misses','atec-cache-apcu'), ':</td>
+				<td>', esc_attr(number_format($wp_object_cache->cache_misses)), '</td><td><small>', esc_attr(sprintf("%.1f%%",$misses)), '</small></td></tr>
 		</tbody>
 	</table>';
 	
@@ -32,9 +34,11 @@ if (defined('LSCWP_OBJECT_CACHE') && LSCWP_OBJECT_CACHE=='true' && (method_exist
 	echo ' 
 	<table class="atec-table atec-table-tiny atec-table-td-first">
 	<tbody>
-		<tr><td>', esc_attr__('Items','atec-cache-apcu'), ':</td><td>', esc_attr(number_format($ls_total)), '</td></tr>
-		<tr><td>', esc_attr__('Hits','atec-cache-apcu'), ':</td><td>', esc_attr(number_format($ls_hit).sprintf(" (%.1f%%)",$hits)), '</td></tr>
-		<tr><td>', esc_attr__('Misses','atec-cache-apcu'), ':</td><td>', esc_attr(number_format($ls_miss).sprintf(" (%.1f%%)",$misses)), '</td></tr>
+		<tr><td>', esc_attr__('Items','atec-cache-apcu'), ':</td><td>', esc_attr(number_format($ls_total)), '</td><td></td></tr>
+		<tr><td>', esc_attr__('Hits','atec-cache-apcu'), ':</td>
+			<td>', esc_attr(number_format($ls_hit)), '</td><td><small>', esc_attr(sprintf(" (%.1f%%)",$hits)), '</small></td></tr>
+		<tr><td>', esc_attr__('Misses','atec-cache-apcu'), ':</td>
+			<td>', esc_attr(number_format($ls_miss)), '</td><td><small>', esc_attr(sprintf(" (%.1f%%)",$misses)), '</small></td></tr>
 	</tbody>
 	</table>';
 
@@ -55,6 +59,11 @@ wp_cache_set($testKey,'hello');
 $success=wp_cache_get($testKey)=='hello';
 atec_badge('WP '.__('object cache','atec-cache-apcu').' '.__('is writeable','atec-cache-apcu'),'Writing to WP '.__('object cache','atec-cache-apcu').' failed',$success);
 if ($success) 	wp_cache_delete($testKey);
+
+atec_help('WPcache','WP object cache explained');
+echo '<div id="WPcache_help" class="atec-help atec-dn">
+The WP object cache boosts performance by storing keys that might be used by multiple scripts while handling a page request.
+Nonetheless, this cache is solely valid for the current request, unless a persistent object cache, such as APCu, is installed.</div>';
 
 }}
 ?>
