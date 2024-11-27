@@ -14,8 +14,8 @@ HR { box-sizing: content-box; height: 0; margin-top:0; overflow: visible; width:
 PRE { font-family: monospace, monospace; font-size: 1em }
 SMALL { font-size: 90% }
 
-.notice	{ margin-left: 0; }
-.atec-main .notice { width: fit-content; margin-bottom: 10px; }
+/* .notice	{ margin-left: 0; }
+.atec-main .notice { width: fit-content; margin-bottom: 10px; } */
 p.submit	{ padding-bottom: 0.5em; }
 .atec-center	 	{ text-align: center; }
 
@@ -29,7 +29,7 @@ p.submit	{ padding-bottom: 0.5em; }
 .atec-black		{ color: black !important; }
 
 .atec-code, .atec-box-white { border: var(--border-grey); padding: 10px; max-width:fit-content; margin: 5px 0; }
-.atec-code { white-space: break-spaces; font-size: 1em; line-height: 2.3em; }
+.atec-code { white-space: break-spaces; font-size: 1em; line-height: 1.3em; }
 
 .atec-headline	{ display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
 .atec-bg-w		{ background: white; }
@@ -53,6 +53,7 @@ p.submit	{ padding-bottom: 0.5em; }
 .atec-badge		{ display:flex; width:fit-content; height:fit-content; border:solid 1px #ddd; margin: 0px 10px 5px 0; border-radius: 3px; padding: 3px 5px; vertical-align: top; }
 .atec-counter { margin: 10px 5px 5px 0; background: #f0f0f0; border: var(--border-grey); border-radius: 4px; width:24px; text-align: center; padding: 0 2px; };
 
+.atec-courier		{ font-family: "courier new" !important; }
 .atec-db			{ display: block; }
 .atec-dilb			{ display: inline-block; }
 .atec-dil			{ display: inline; }
@@ -64,16 +65,16 @@ p.submit	{ padding-bottom: 0.5em; }
 .atec-vat			{ vertical-align: top; }
 .atec-vam			{ vertical-align: middle; }
 
-.atec-notice { position:absolute !important; top: 10px; left:0; }
+/* .atec-notice { position:absolute !important; top: 10px; left:0; } */
 .atec-sticky-left, .atec-sticky-right { background: #f9f9f9; border: solid 1px white; position:absolute; top: 10px; padding: 2px 4px; border-radius: 3px; }
 .atec-sticky-left { left: 0px; z-index: 0; }
-.atec-sticky-right { right: 20px; z-index: 1; }
+.atec-sticky-right { right: 21px; z-index: 1; }
 
 .atec-integritry { background: #f9f9f9; border: solid 1px white; padding: 2px 4px; border-radius: 3px; text-decoration: none !important; font-weight: 600; }
 
 .atec-table { box-shadow: 0 1px 1px rgba(0,0,0,.05); border-spacing: 0; table-layout: auto; max-width: 100%; margin-bottom: 10px; }
 .atec-table THEAD { font-weight: bold; color: #2c3338; }
-.atec-table TH { background: #fdfdfd; }
+.atec-table TH { background: #fdfdfd; text-align: left; }
 .atec-table TH:first-child { border-top-left-radius: 5px; }
 .atec-table TH:last-child { border-top-right-radius: 5px; }
 .atec-table TH, .atec-table TD { border-bottom: 1px solid #c3c4c7; font-size: 14px; line-height: 1.4em; padding: 8px 10px; }
@@ -225,8 +226,11 @@ p.submit	{ padding-bottom: 0.5em; }
 .atec-bar { background: green; display:flex; height:10px; border-radius: 3px; margin: 0; }
 .atec-barDiv { background: #e0e0e0; width:150px; height:12px; padding: 0px !important; border: var(--border-grey); border-radius: 3px; }
 
-.notice { z-index: 999; }
-.wp-core-ui .notice.is-dismissible { width: fit-content; }
+.wp-core-ui .notice.is-dismissible { left: 165px; max-width: calc(100% - 200px); }
+@media only screen and (max-width: 960px) 
+{ .wp-core-ui .notice.is-dismissible { left: 40px; max-width: calc(100% - 75px); } }
+@media only screen and (max-width: 782px) 
+{ .wp-core-ui .notice.is-dismissible { left: 10px; max-width: calc(100% - 20px); } }
 
 .nav-icon	{ height: 20px; margin-right: 5px; vertical-align: bottom; padding-bottom: 4px; 
 				filter: brightness(0) saturate(100%) invert(39%) sepia(67%) saturate(653%) hue-rotate(166deg) brightness(86%) contrast(90%); }

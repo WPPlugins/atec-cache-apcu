@@ -20,7 +20,7 @@ function atec_wpca_settings_fields()
 		if (atec_check_license())
 		{
 			global $wp_filesystem; 	WP_Filesystem();
-			if (!$wp_filesystem->exists(WPMU_PLUGIN_DIR)) $wp_filesystem->mkdir(WPMU_PLUGIN_DIR);
+			atec_mkdir_if_not_exists(WPMU_PLUGIN_DIR);
 			$atec_wpca_adv_page_cache_filename='atec-wpca-adv-page-cache-pro.php';
 			$MU_advanced_cache_path=WPMU_PLUGIN_DIR.'/@'.$atec_wpca_adv_page_cache_filename;
 			$pluginDir=plugin_dir_path(__DIR__);

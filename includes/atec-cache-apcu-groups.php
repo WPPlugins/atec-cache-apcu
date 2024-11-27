@@ -33,7 +33,7 @@ class ATEC_apcu_groups {
 						</tr>';
                     $total+=$entry['mem_size'];
 				}
-				atec_TR_empty();
+				atec_empty_tr();
 				echo '<tr class="atec-table-tr-bold"><td>', esc_attr($c), '</td><td></td><td></td><td class="atec-nowrap">', esc_html(size_format($total)), '</td><td></td></tr>
 				</tbody></table>';				
 			}
@@ -60,7 +60,7 @@ class ATEC_apcu_groups {
 						</tr>';
                     $total+=$entry['mem_size'];
 				}
-				atec_TR_empty();
+				atec_empty_tr();
 				echo '<tr class="atec-table-tr-bold"><td>', esc_attr($c), '</td><td colspan="3"></td><td class="atec-nowrap">', esc_html(size_format($total)), '</td><td></td></tr>
 				</tbody></table>';
 				
@@ -80,7 +80,7 @@ class ATEC_apcu_groups {
 						</tr>';
 					$total+=$entry['mem_size'];
 				}
-				atec_TR_empty();
+				atec_empty_tr();
 				echo '<tr class="atec-table-tr-bold"><td>', esc_attr($c), '</td><td></td><td></td><td class="atec-nowrap">', esc_html(size_format($total)), '</td><td></td></tr>
 				</tbody></table>';
 				

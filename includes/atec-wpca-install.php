@@ -44,18 +44,4 @@ else
 		{ atec_new_admin_notice('error','atec-cache-APCu: APCu was disabled, but object-cache.php is installed – please deactivate this plugin until APCu is re-enabled.'); }
 	}
 }
-
-if (atec_wpca_settings('clear'))
-{
-	require_once(__DIR__.'/atec-cache-apcu-pcache-tools.php');
-	add_action( 'after_switch_theme', 'atec_wpca_delete_page_cache_all');
-	add_action( 'activated_plugin', 'atec_wpca_delete_page_cache_all');
-	add_action( 'deactivated_plugin', 'atec_wpca_delete_page_cache_all');
-	add_action( 'wp_ajax_edit_theme_plugin_file', 'atec_wpca_delete_page_cache_all');				
-
-	add_action('create_category', 'atec_wpca_delete_category_cache');
-	add_action('delete_category', 'atec_wpca_delete_category_cache');
-				
-	add_action( 'created_term', 'atec_wpca_delete_tag_cache', 10, 3);
-	add_action( 'delete_term', 'atec_wpca_delete_tag_cache', 10, 3);
-}
+?>

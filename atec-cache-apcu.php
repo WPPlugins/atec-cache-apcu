@@ -5,9 +5,10 @@ if (!defined('ABSPATH')) { exit; }
 * Plugin Name:  atec Cache APCu
 * Plugin URI: https://atecplugins.com/
 * Description: APCu object-cache and the only APCu based page-cache plugin available.
-* Version: 2.1.8
+* Version: 2.1.10
 * Requires at least: 5.2
 * Tested up to: 6.7.1
+* Tested up to PHP: 8.4.1
 * Requires PHP: 7.4
 * Author: Chris Ahrweiler
 * Author URI: https://atec-systems.com
@@ -16,7 +17,7 @@ if (!defined('ABSPATH')) { exit; }
 * Text Domain:  atec-cache-apcu
 */
 
-wp_cache_set('atec_wpca_version','2.1.8');
+wp_cache_set('atec_wpca_version','2.1.10');
 
 $atec_wpca_apcu_enabled=extension_loaded('apcu') && apcu_enabled();
 $atec_wpca_settings=get_option('atec_WPCA_settings',[]);
@@ -37,17 +38,11 @@ if (is_admin())
 		$error='';
 		if (!defined('WP_APCU_KEY_SALT')) { $error='OC is not installed'; }
 		if ($error==='') { global $atec_wpca_apcu_enabled; if (!$atec_wpca_apcu_enabled) $error='APCu extension disabled'; }
-		
 		atec_wp_menu(__FILE__,'atec_wpca',$error===''?'Cache APCu':'<span title="'.$error.'">Cache APCu ❗</span>'); 
 	});
 	
 	global $atec_active_slug;
 	if (in_array($atec_active_slug=atec_get_slug(), ['atec_group','atec_wpca'])) @require_once(__DIR__.'/includes/atec-wpca-install.php');
-
-	add_action('init', function() 
-	{ 
-		if (preg_match('/page=atec_wpca|options\.php/', atec_query())) { @require_once(__DIR__.'/includes/atec-cache-apcu-register_settings.php'); }
-	});
 
 	if ($atec_wpca_apcu_enabled)
 	{ 			
@@ -88,12 +83,31 @@ if (is_admin())
 		add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), 'atec_wpca_add_action_info' );
 	}
 
-	global $atec_wp_memory_admin_bar;
-	if (!($atec_wp_memory_admin_bar??false))
+	if (!defined('ATEC_WP_MEMORY_ADMIN_BAR'))
 	{
 		if (!class_exists('ATEC_wp_memory')) @require_once('includes/atec-wp-memory.php');
 		add_action('admin_bar_menu', 'atec_wp_memory_admin_bar', PHP_INT_MAX);
 	}
+	
+	add_action('init', function() 
+	{ 
+		if (preg_match('/page=atec_wpca|options\.php/', atec_query())) { @require_once(__DIR__.'/includes/atec-cache-apcu-register_settings.php'); }
+
+		if (atec_wpca_settings('clear'))
+		{
+			require_once(__DIR__.'/includes/atec-cache-apcu-pcache-tools.php');
+			add_action( 'after_switch_theme', 'atec_wpca_delete_page_cache_all');
+			add_action( 'activated_plugin', 'atec_wpca_delete_page_cache_all');
+			add_action( 'deactivated_plugin', 'atec_wpca_delete_page_cache_all');
+			add_action( 'wp_ajax_edit_theme_plugin_file', 'atec_wpca_delete_page_cache_all');				
+		
+			add_action('create_category', 'atec_wpca_delete_category_cache');
+			add_action('delete_category', 'atec_wpca_delete_category_cache');
+						
+			add_action( 'created_term', 'atec_wpca_delete_tag_cache', 10, 3);
+			add_action( 'delete_term', 'atec_wpca_delete_tag_cache', 10, 3);
+		}
+	});
  }
 else // not is_admin
 {

@@ -1,6 +1,5 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
-
 class ATEC_wpca_activation { function __construct() {
 	
 if (!defined('ATEC_TOOLS_INC')) @require_once(__DIR__.'/atec-tools.php');
@@ -17,7 +16,7 @@ if (extension_loaded('apcu') && apcu_enabled())
 	$notice 		= [];
 
 	global $wp_filesystem; 	WP_Filesystem();
-	if (!$wp_filesystem->exists(WPMU_PLUGIN_DIR)) $wp_filesystem->mkdir(WPMU_PLUGIN_DIR);
+	atec_mkdir_if_not_exists(WPMU_PLUGIN_DIR);
 
 	if ($wp_filesystem->exists($targetPath)) 
 	{
@@ -26,7 +25,7 @@ if (extension_loaded('apcu') && apcu_enabled())
 		else
 		{
 			$tmp 	= __('Another "object-cache.php" file already exists','atec-cache-apcu');
-			$notice	= ['type'=>'warning', 'message'=>$tmp];
+			atec_notice($notice, 'warning', $tmp);
 			$install 	= false;
 		}
 	}
@@ -36,12 +35,12 @@ if (extension_loaded('apcu') && apcu_enabled())
 		if (!$wp_filesystem->copy(plugin_dir_path(__FILE__).'object-cache.php', $targetPath)) 
 		{ 
 			$tmp 	= __('Object-cache installation failed','atec-cache-apcu');
-			$notice	= ['type'=>'warning', 'message'=>$tmp];
+			atec_notice($notice, 'warning', $tmp);
 		}
 		else 
 		{ 
 			$tmp 	= __('Object-cache installation successful','atec-cache-apcu');
-			$notice	= ['type'=>'info', 'message'=>$tmp];
+			atec_notice($notice, 'info', $tmp);
 			if (function_exists('apcu_clear_cache')) { apcu_clear_cache(); }
 		}
 	}

@@ -34,15 +34,15 @@ echo '
 					</p><br>';
 				}
 				else { $wpc_tools->error('',__('No object cache data available','atec-cache-apcu')); }
+
+				if (defined('WP_APCU_KEY_SALT'))
+				{
+					atec_success_msg(__('You now have a persistent WP object cache','atec-cache-apcu'));
+					$wpc_tools->p(__('This is the main feature of the plugin and will speed up your site','atec-cache-apcu'));
+				}
+				else atec_error_msg('APCu is enabled, but the persistent object cache is not installed.<br>'.__('Please deactivate/reactivate this plugin to install the object-cache.php script','atec-cache-apcu'));	
 			}
 			else { $wpc_tools->error('APCu',__('extension is NOT installed/enabled','atec-cache-apcu')); }
-
-			if (defined('WP_APCU_KEY_SALT'))
-			{
-				atec_success_msg(__('You now have a persistent WP object cache','atec-cache-apcu'));
-				$wpc_tools->p(__('This is the main feature of the plugin and will speed up your site','atec-cache-apcu'));
-			}
-			else atec_error_msg('APCu is enabled, but the persistent object cache is not installed.<br>'.__('Please deactivate/reactivate this plugin to install the object-cache.php script','atec-cache-apcu'));
 
 		echo '
 		</div>
