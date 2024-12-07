@@ -9,7 +9,7 @@ add_action( 'admin_enqueue_scripts', function()
 	global $atec_active_slug;
 	if ($atec_active_slug!=='atec_group')
 	{
-		atec_reg_style('atec_check',__DIR__,'atec-check.min.css','1.0.001');
+		atec_reg_style('atec_check',__DIR__,'atec-check.min.css','1.0.002');
 		atec_reg_script('atec_check',__DIR__,'atec-check.min.js','1.0.001');
 		
 		if (str_contains(atec_query(), 'nav=Cache')) atec_reg_style('atec_cache_info',__DIR__,'atec-cache-info-style.min.css','1.0.001');

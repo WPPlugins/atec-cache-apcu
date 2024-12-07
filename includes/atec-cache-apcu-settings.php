@@ -8,7 +8,8 @@ $wpc_tools=new ATEC_wpc_tools();
 require_once('atec-check.php');
 
 global $atec_wpca_apcu_enabled;
-$options=get_option('atec_WPCA_settings',[]);
+$optionName='atec_WPCA_settings';
+$options=get_option($optionName,[]);
 $atec_wpca_pcache = $options['cache']??null==true;
 
 $advanced=defined('WP_APCU_MU_PAGE_CACHE');

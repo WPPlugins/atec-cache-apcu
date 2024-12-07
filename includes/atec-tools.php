@@ -7,9 +7,9 @@ function atec_check_admin_bar()
 	$action = atec_clean_request('action');
 	if ($action==='adminBar') 
 	{ 
-		$optionName='atec_admin_bar'; $option=get_option($optionName,true);
+		$optionName='atec_admin_bar';
+		$option=get_option($optionName,true); update_option($optionName,$option==0?1:0);
 		wp_cache_delete($optionName, 'options');
-		update_option($optionName,$option==0?1:0); 
 	}
 }
 

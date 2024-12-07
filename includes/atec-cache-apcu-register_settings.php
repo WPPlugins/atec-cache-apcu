@@ -45,6 +45,8 @@ function atec_wpca_settings_fields()
 	
   	add_settings_field('clear', $middot.__('Auto clear','atec-cache-apcu').'<br>
   	<span style="font-size:80%; color:#999;">'.__('Clear cache, after plugin & theme changes','atec-cache-apcu').'.</span>', 'atec_checkbox', $page_slug, $section, atec_opt_arr('clear','WPCA'));
+
+	add_settings_field('admin', $middot.__('Show "Flush" icon in admin bar','atec-cache-apcu'), 'atec_checkbox', $page_slug, $section, atec_opt_arr('admin','WPCA'));
 }
 add_action( 'admin_init',  'atec_wpca_settings_fields' );
 ?>
