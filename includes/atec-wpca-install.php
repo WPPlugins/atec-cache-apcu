@@ -26,8 +26,7 @@ if ($atec_active_slug!=='atec_group')
 	if (!defined('WP_APCU_KEY_SALT'))
 	{
 	  	global $atec_wpca_apcu_enabled;
-		if (!$atec_wpca_apcu_enabled) atec_new_admin_notice('error','atec-cache-APCu: '.
-		esc_html__('APCu extension is not enabled but it is required for this plugin to work. Once you have activated APCu, please reactivate this plugin to install the object cache','atec-cache-apcu').'.');
+		if (!$atec_wpca_apcu_enabled) atec_new_admin_notice('error','atec-cache-APCu: '.esc_html__('The APCu extension is not enabled but it is required for this plugin to work','atec-cache-apcu').'.');
 	}
 }
 else

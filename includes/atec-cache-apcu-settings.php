@@ -20,8 +20,8 @@ if ($update)
 	update_option($optName,$options); wp_cache_delete('alloptions','options');
 	@require_once('atec-wpca-set-object-cache.php'); 
 	$installedMsg = atec_wpca_set_object_cache($options);
-	//wp_redirect(admin_url().'admin.php?page=atec_wpca&nav=Settings&_wpnonce='.esc_attr($nonce)); exit();
 }		
+else $installedMsg = '';
 
 $advanced=defined('WP_APCU_MU_PAGE_CACHE');
 $arr=array(__('Advanced page cache','atec-cache-apcu')=>$advanced?'#yes-alt':'#dismiss');
