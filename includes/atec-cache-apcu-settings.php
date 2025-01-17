@@ -35,8 +35,10 @@ echo '
 
 			if ($atec_wpca_apcu_enabled)
 			{    
+				$str = esc_attr__('Object Cache','atec-cache-apcu');
+				atec_badge($str.' '.esc_attr__('is active','atec-cache-apcu'),$str.' '.esc_attr__('is inactive','atec-cache-apcu'),$atec_wpca_ocache);
 				echo 
-				'<hr>
+				'<hr class="atec-mb-10">
 				<form method="post" action="'.esc_url($url).'&action=ocache&nav=Settings&_wpnonce='.esc_attr($nonce).'">
 					<table class="form-table" role="presentation"><tbody><tr><th scope="row">', esc_attr__('Object Cache','atec-cache-apcu'), '</th><td>
 						<div class="atec-ckbx">
@@ -69,11 +71,15 @@ echo '
 			if (!$atec_wpca_pcache) { atec_reg_inline_style('apcu_settings_form', '.form-table:nth-of-type(2), form H2 { display:none; }'); }
 			if ($atec_wpca_apcu_enabled)
 			{
-								
-				// if (defined('WP_APCU_MU_PAGE_CACHE')) atec_success_msg('The advanced page cache is installed');
+				if (defined('WP_APCU_MU_PAGE_CACHE')) atec_success_msg('The advanced page cache is installed');
+				else 
+				{
+					$str = esc_attr__('Page Cache','atec-cache-apcu');
+					atec_badge($str.' '.esc_attr__('is active','atec-cache-apcu'),$str.' '.esc_attr__('is inactive','atec-cache-apcu'),$atec_wpca_pcache);
+				}
 				
 				echo '
-					<hr>
+					<hr class="atec-mb-10">
 					<form class="atec-mt-10" method="post" action="options.php">
 						<input type="hidden" name="atec_WPCA_settings[salt]" value="', esc_attr($options['salt']??''), '">';
 						$slug = 'atec_WPCA';
@@ -85,6 +91,7 @@ echo '
 					</form>';
 
 			}
+			else atec_error_msg('APCu '.__('extension is NOT installed/enabled','atec-cache-apcu'));
 			
 			echo '
 			</div>
