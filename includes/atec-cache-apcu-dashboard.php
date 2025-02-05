@@ -75,7 +75,7 @@ echo '
 						echo 
 						'</p>
 					</div>';
-					if ($result) atec_reg_inline_script('wpca_redirect','window.location.assign("'.esc_url($url).'&nav=Cache&action=flushed&type='.$action.'&_wpnonce='.$nonce.'")'); 
+					if ($result) atec_reg_inline_script('wpca_redirect','window.location.assign("'.esc_url($url).'&nav=Cache&action=flushed&type='.$type.'&_wpnonce='.$nonce.'")'); 
 				}
 				
 				if (!class_exists('ATEC_wpc_tools')) @require('atec-wpc-tools.php');
