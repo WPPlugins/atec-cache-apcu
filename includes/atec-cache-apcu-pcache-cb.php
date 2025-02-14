@@ -8,7 +8,7 @@ function atec_wpca_page_buffer_callback($buffer)
 	global $atec_wpca_pcache_hit; 
 	if ($atec_wpca_pcache_hit??false) return $buffer;
 	
-	global $atec_wpca_pcache_params;
+	global $wp_query, $atec_wpca_pcache_params;
 	if (is_null($atec_wpca_pcache_params))
 	{
 		@require('atec-cache-apcu-pcache-parse.php');
