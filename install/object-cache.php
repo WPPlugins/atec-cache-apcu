@@ -1,24 +1,27 @@
 <?php
 /**
-* Plugin Name:  atec APCu Object-Cache
+* OC Name:  atec Object-Cache
 * Plugin URI: https://atecplugins.com/
-* Description: APCu Object Cache
-* Version: 1.0.12
-* Requires at least:4.9
-* Tested up to: 6.7
-* Tested up to PHP: 8.4.2
-* Requires PHP: 7.4
-* Requires CP: 1.7
-* Premium URI: https://atecplugins.com
+* Description: atec Object Cache with pluggable backend (APCu, Redis, Memcached)
+* Version: 2.0.9
 * Author: Chris Ahrweiler ℅ atecplugins.com
 * Author URI: https://atec-systems.com/
-* License: GPL2
-* License URI:  https://www.gnu.org/licenses/gpl-2.0.html
-* Text Domain:  atec-apcu-object-cache
+* OC Domain:  atec-object-cache
 */
 
-if (!defined('ABSPATH')) { exit(); }
-define('ATEC_APCU_OC_VERSION','1.0.12');
+declare(strict_types=1);
+defined('ABSPATH') || exit;
+
+// When DONOTCACHEOBJECT is defined, this object-cache.php acts as a transparent pass-through.
+if ( (defined('DONOTCACHEOBJECT') && DONOTCACHEOBJECT )) {
+	require_once ABSPATH . WPINC . '/class-wp-object-cache.php';
+	$GLOBALS['wp_object_cache'] = new WP_Object_Cache();
+	return;
+}
+else
+{
+
+define('ATEC_OC_VERSION', '2.0.9');
 
 function wp_cache_init() { $GLOBALS['wp_object_cache'] = WP_Object_Cache::instance(); }
 function wp_cache_add($key, $data, $group = '', $expire = 0) { return WP_Object_Cache::instance()->add($key, $data, $group, (int) $expire); }
@@ -49,105 +52,73 @@ function wp_cache_wpc_delete($key) { return WP_Object_Cache::instance()->wpc_del
 function wp_cache_wpc_counts() { return WP_Object_Cache::instance()->wpc_counts(); }
 
 
+/* OC DRIVER CLASS START */
+/* OC INSERT DRIVER CLASS */
+/* OC DRIVER CLASS END */
+
 // CLASS WP_Object_Cache //
 
-class WP_Object_Cache
+final class WP_Object_Cache
 {
-	public $cache_sets = 0;
+	private $timerStart = [];
+
 	public $cache_hits = 0;
 	public $cache_misses = 0;
+	public $cache_sets = 0;
 
 	private $blog_prefix, $multisite;
 
 	private $cache = array();
-	private $np_groups = array('transient');
+	private $np_groups = array('atec_np' => true);	// atec_np: atec-plugins version cache
 	private $global_groups = array();
-
+	private $isWoo = false;
 	private static $_instance;
 
-	/* OC specific START */
+	public static function instance(): self
+	{
+		return self::$_instance ??= new self();
+	}
 
 	private function __construct()
 	{
-		$this->multisite   = is_multisite();
-		$this->blog_prefix = $this->multisite ? get_current_blog_id() . ':' : '';
-		if (!defined('WP_APCU_KEY_SALT')) define('WP_APCU_KEY_SALT',hash('crc32', AUTH_KEY, FALSE));
+		$this->multisite	= is_multisite();
+		$this->blog_prefix = $this->multisite ? get_current_blog_id() : '';
+		
+		$unique_base = (defined('AUTH_KEY') ? AUTH_KEY : '')."\0".(defined('DB_NAME') ? DB_NAME : '');
+		$unique_key = $unique_base!=="\0" ? $unique_base : (string) get_option('blogname');
+		if (!defined('ATEC_OC_KEY_SALT')) define('ATEC_OC_KEY_SALT', hash('crc32', "oc\0".$unique_key, false));
+
+		$this->isWoo = @file_exists(rtrim(ABSPATH, '/\\') . '/wp-content/plugins/woocommerce/woocommerce.php');
+		$this->init_driver();
+		if ($this->isWoo) $this->np_groups['term-queries'] = true;
 	}
 
-	private function build_key($key, &$group)
-	{
-		if (empty($group)) { $group = 'default'; }
-		$prefix = ($this->multisite && !isset($this->global_groups[$group]))?$this->blog_prefix.':':'';
-		return WP_APCU_KEY_SALT.':'.$prefix.$group.':'.$key;
-	}
+	/* OC DRIVER START */
+/* OC INSERT DRIVER */
+	/* OC DRIVER END */
 
-	private function exists_p($key) { return isset($this->cache[$key]) || apcu_exists($key); }
+	/* OC TOOLS START */
 
-	private function delete_p($key)
-	{
-		if ($this->exists_p($key)) { unset($this->cache[$key]); apcu_delete($key); return true; }
-		return false;
-	}
-
-	private function get_p($key, &$success = null)
-	{
-		$localSuccess=false;
-		if (isset($this->cache[$key])) { $success = true; $localSuccess=true; $var = $this->cache[$key]; }
-		else $var = apcu_fetch($key,$success);
-		if ($success)
-		{
-			if (is_object($var)) $var = clone $var;
-			if (!$localSuccess) $this->cache[$key] = $var;
-			return $var;
-		}
-		return false;
-	}
-
-	private function set_p($key, $var, $expire = 0)
-	{
-		if (is_object($var)) $var = clone $var;
-		$this->cache[$key] = $var;
-		if (empty($var)) return false;
-		return apcu_store($key, $var, max($expire, 0));
-	}
-
-	public function flush()
-	{
-		$this->flush_runtime();
-		if (!class_exists('APCUIterator')) return false;
-		$apcu_it=new APCUIterator('/'.WP_APCU_KEY_SALT.'/');
-		if (iterator_count($apcu_it)!==0) { foreach ($apcu_it as $entry) apcu_delete($entry['key']); }
-		return true;
-	}
-
-	public function flush_group($group)
-	{
-		if (!class_exists('APCUIterator')) return false;
-		$prefix = ($this->multisite && !isset($this->global_groups[$group]))?$this->blog_prefix.':':'';
-		$reg = WP_APCU_KEY_SALT.':'.$prefix.$group;
-		if (iterator_count($apcu_it=new APCUIterator('/'.$reg.'/'))!==0)
-		{ foreach ($apcu_it as $entry) { unset($this->cache[$entry['key']]); apcu_delete($entry['key']); } }
-		return true;
-	}
-	
 	public function wpc_array() { return $this->cache; }
 	public function wpc_delete($key) { $exists = isset($this->cache[$key]); unset($this->cache[$key]); apcu_delete($key); return $exists; }
 	public function wpc_counts() { return ['hits'=>$this->cache_hits, 'misses'=>$this->cache_misses, 'sets'=>$this->cache_sets]; }
-	
-	/* OC specific END */
 
-	public static function instance()
+	/* OC TOOLS END */
+
+	private function build_key($key, &$group, &$fullkey)
 	{
-		if (self::$_instance === null) { self::$_instance = new WP_Object_Cache(); }
-		return self::$_instance;
+		if (!(is_int($key) || (is_string($key) && trim($key)!== ''))) { 	return false; }
+		if (empty($group)) { $group = 'default'; }
+		$prefix = ($this->multisite && !isset($this->global_groups[$group])) ? $this->blog_prefix . ':' : '';
+		$fullkey = ATEC_OC_KEY_SALT.':'.$prefix . $group . ':' . $key;
+		return true;
 	}
 
 	public function add($key, $var, $group = 'default', $expire = 0)
 	{
-		if (!(is_int($key) || (is_string($key) && trim($key)!==''))) return false;
 		if (wp_suspend_cache_addition()??false) return false;
-		$key = $this->build_key($key, $group);
-		return isset($this->np_groups[$group]) ? $this->add_np($key, $var) : $this->add_p($key, $var, $expire);
+		if (!$this->build_key($key, $group, $fullKey)) return false;
+		return $this->set($key, $var, $group, $expire, $fullKey, true);
 	}
 
 	public function add_multiple(array $data, $group = 'default', $expire = 0)
@@ -157,23 +128,11 @@ class WP_Object_Cache
 		return $values;
 	}
 
-	private function add_p($key, $var, $expire)
-	{
-		if ($this->exists_p($key)) return false;
-		return $this->set_p($key, $var, $expire);
-	}
-
-	private function add_np($key, $var)
-	{
-		if (isset($this->cache[$key])) return false;
-		return $this->set_np($key, $var);
-	}
-
 	public function delete($key, $group = 'default', $deprecated = false)
 	{
-		if (!(is_int($key) || (is_string($key) && trim($key)!==''))) return false;
-		$key = $this->build_key($key, $group);
-		return isset($this->np_groups[$group]) ? $this->delete_np($key) : $this->delete_p($key);
+		if (!$this->build_key($key, $group, $fullKey)) return false;
+		$result = isset($this->np_groups[$group]) ? $this->delete_np($fullKey) : $this->delete_p($fullKey);
+		return $result;
 	}
 
 	public function delete_multiple(array $keys, $group = 'default')
@@ -183,26 +142,30 @@ class WP_Object_Cache
 		return $values;
 	}
 
-	private function delete_np($key)
+	private function delete_np($fullKey)
 	{
-		if (isset($this->cache[$key])) { unset($this->cache[$key]); return true; }
+		if (isset($this->cache[$fullKey])) { unset($this->cache[$fullKey]); return true; }
 		return false;
 	}
 
 	public function get($key, $group = 'default', $force = false, &$success = null)
 	{
-		if (!(is_int($key) || (is_string($key) && trim($key)!==''))) return false;
-		$key = $this->build_key($key, $group);
-		$var = isset($this->np_groups[$group]) ? $this->get_np($key, $success) : $this->get_p($key, $success);
-		if ($success) $this->cache_hits++;
+		if (!$this->build_key($key, $group, $fullKey)) { $success = false; return false; }
+		$var = isset($this->np_groups[$group]) ? $this->get_np($fullKey, $success) : $this->get_p($fullKey, $success);
+		if ($success) { $this->cache_hits++; }
 		else $this->cache_misses++;
+		if (is_object($var)) $var = clone $var;
 		return $var;
 	}
 
-	private function get_np($key, &$success = null)
+	private function get_np($fullKey, &$success = null)
 	{
-		if (isset($this->cache[$key])) { $success = true; return $this->cache[$key]; }
-		$success = false; 
+		if (isset($this->cache[$fullKey]))
+		{
+			$success = true;
+			return $this->cache[$fullKey];
+		}
+		$success = false;
 		return false;
 	}
 
@@ -213,13 +176,49 @@ class WP_Object_Cache
 		return $values;
 	}
 
-	public function set($key, $var, $group = 'default', $expire = 0)
-	{   
-		if (!(is_int($key) || (is_string($key) && trim($key)!==''))) return false;
-		if ($key==='alloptions') { foreach($var as $k=>$v) { if (gettype($v)==='string' && preg_match('/a\:[\d]+\:{/',$v)) $var[$k]=unserialize($v); } }
-		$key = $this->build_key($key, $group);
-		$this->cache_sets++;
-		return isset($this->np_groups[$group]) ? $this->set_np($key, $var) : $this->set_p($key, $var, $expire);
+	public function set($key, $var, $group = 'default', $expire = 0, $fullKey = null, $add = null)
+	{
+		if (!is_null($fullKey)) 
+		{
+			$exists = $this->exists($fullKey);
+			if ($add) 
+			{
+				if ($exists) return false; // Add: fail if exists
+			}
+			elseif (!$exists) return false; // Replace: fail if doesn't exist
+		}
+		elseif (!$this->build_key($key, $group, $fullKey)) return false;
+
+		// Always store in local memory
+		$result = $this->set_np($fullKey, $var);
+
+		// Skip persistent store for non-persistent groups
+		if (isset($this->np_groups[$group])) return $result;
+
+		if ($this->isWoo)
+		{
+			if (is_string($group) && strncmp($group, 'object_', 7) === 0) return $result;		// woo objects*
+			if (is_string($key))
+			{
+				if (strncmp($key, 'wc_cache_', 9) === 0) return $result;										// woo cache*
+				if (strlen($key) >= 12 && substr($key, -12) === '_cache_prefix') return $result;	// woo cache*
+			}
+		}
+		
+		// Special handling for options group
+		/*
+		if ($group === 'options')
+		{
+			if ($key === 'alloptions')
+			{
+				if (!is_array($var)) return false;		// 🛑 Abort if corrupt
+				unset($var['cron']);					// Avoid persisting cron
+				//error_log('✅ SET alloptions to cache: ' . count($var) . ' keys');
+			}
+			elseif ($key === 'cron') return $result;       // Skip persisting cron
+		}
+		*/
+		return $this->set_p($fullKey, $var, $expire);
 	}
 
 	public function set_multiple(array $data, $group = '', $expire = 0)
@@ -229,18 +228,29 @@ class WP_Object_Cache
 		return $values;
 	}
 
-	private function set_np($key, $var)
+	private function set_np($fullKey, $var)
 	{
-		if (is_object($var)) $var = clone $var;
-		$this->cache[$key] = $var;
+		$this->cache_sets++;
+		if (is_object($var)) { $var = clone $var; }
+		$this->cache[$fullKey] = $var;
 		return true;
 	}
 
 	public function incr($key, $offset = 1, $group = 'default')
 	{
-		if (!(is_int($key) || (is_string($key) && trim($key)!==''))) return false;
-		$key = $this->build_key($key, $group);
-		return isset($this->np_groups[$group]) ? $this->incr_np($key, $offset) : $this->incr_p($key, $offset);
+		if (!$this->build_key($key, $group, $fullKey)) return false;
+		if (!$this->exists($fullKey)) return false;
+		if (isset($this->np_groups[$group]))
+		{
+			$value = $this->incr_clean($this->cache[$fullKey], $offset);
+		} 
+		else
+		{
+			$value = $this->incr_clean($this->get_p($fullKey), $offset);
+			$this->set_p($fullKey, $value);
+		}
+		$this->cache[$fullKey] = $value;
+		return $value;
 	}
 
 	private function incr_clean($value, $offset)
@@ -249,62 +259,39 @@ class WP_Object_Cache
 		return max($value+$offset,0);
 	}
 
-	private function incr_p($key, $offset)
+	// wp_cache_replace is not used in any WP core files
+	public function replace($key, $var, $group = 'default', $expire = 0)	
 	{
-		if (!$this->exists_p($key)) return false;
-		$value = $this->incr_clean($this->get_p($key), $offset);
-		$this->set_p($key,$value);
-		return $value;
-	}
-
-	private function incr_np($key, $offset)
-	{
-		if (!isset($this->cache[$key])) return false;
-		$value = $this->incr_clean($this->cache[$key], $offset);
-		$this->cache[$key] = $value;
-		return $value;
-	}
-
-	public function replace($key, $var, $group = 'default', $expire = 0)
-	{
-		if (!(is_int($key) || (is_string($key) && trim($key)!==''))) return false;
-		$key = $this->build_key($key, $group);
-		return isset($this->np_groups[$group]) ? $this->replace_np($key, $var) : $this->replace_p($key, $var, $expire);
-	}
-
-	private function replace_p($key, $var, $expire)
-	{
-		if (!$this->exists_p($key)) return false;
-		return $this->set_p($key, $var, $expire);
-	}
-
-	private function replace_np($key, $var)
-	{
-		if (!isset($this->cache[$key])) return false;
-		return $this->set_np($key, $var);
+		if (!$this->build_key($key, $group, $fullKey)) return false;
+		return $this->set($key, $var, $group, $expire, $fullKey, false);
 	}
 
 	public function add_global_groups($groups) { foreach ((array)$groups as $group) { $this->global_groups[$group] = true; } }
 	public function get_global_groups() { return $this->global_groups; }
-	
+
 	public function add_non_persistent_groups($groups) { foreach ((array)$groups as $group) { $this->np_groups[$group] = true; } }
 	public function get_np_groups() { return $this->np_groups; }
 
 	public function flush_runtime()
 	{
 		$this->cache = [];
+		$this->cache_hits = $this->cache_misses = $this->cache_sets = 0;
 		return true;
 	}
 
 	public function switch_to_blog($blog_id) { $this->blog_prefix = $this->multisite ? $blog_id . ':' : ''; }
-		
-	public function stats() 
+
+	public function stats()
 	{
 		echo '
 		<p>
 		<strong>Cache Hits:</strong> ', esc_attr($this->cache_hits), '<br />
 		<strong>Cache Misses:</strong>', esc_attr($this->cache_misses), '<br />
+		<strong>Cache Sets:</strong>', esc_attr($this->cache_sets), '<br />
 		</p>';
 	}
 
 }
+
+}
+?>

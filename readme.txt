@@ -1,42 +1,51 @@
 === atec Cache APCu ===
 Contributors: DocJoJo
-Tags: Super fast APCu-Object-Cache and the only APCu based page-cache plugin available.
-Requires at least:4.9
-Tested up to: 6.7
-Requires PHP: 7.4
+Tags: apcu, object cache, page cache, performance, persistent cache
+Stable tag: 2.3.85
+
+Requires at least: 4.9
+Tested up to: 7.2
 Requires CP: 1.7
-Tested up to PHP: 8.4.1
-Stable tag: 2.1.79
+Requires PHP: 7.4
+Tested up to PHP: 8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Super fast APCu-Object-Cache and the only APCu based page-cache plugin available.
+Super fast APCu-based Object Cache and the only APCu-powered Page Cache plugin for WordPress.
 
 == Description ==
 
-This plugin provides a super fast APCu-Object-Cache and the only APCu based page-cache plugin available.
+<code>atec Cache APCu</code> provides a drop-in object-cache and optional page cache, built entirely on APCu.
 
-Using an object-cache will speed up your site – APCu is the fastest cache, compared against the two other memory-based cache options Redis and Memcached.
+It replaces WordPress’s core cache with a fast, persistent alternative — offering major performance gains, especially on single-server setups.
 
-The „atec-cache-apcu“ object cache not only replaces WordPress's core cache class with a persistent alternative, delivering significant performance gains, but it also incorporates advanced methods that boost caching efficiency by up to 16.67%, optimizing your site’s performance even further.
+APCu is faster than Redis and Memcached in low-latency scenarios. This plugin uses advanced logic that improves object cache efficiency by up to 16.67%.
+
+The optional page cache is the only APCu-powered full-page cache for WordPress, and includes cache exclusion rules, cache flushing and profiler/debugging options.
 
 === Specifications ===
 
-Requires: APCu extension.
-Size: only 160 KB
-CPU footprint (idle): <5 ms.
+* Includes object cache drop-in and optional full page cache  
+* Profiler and debug options for diagnostics
 
-== 3rd party as a service ==
+== Requirements ==
 
-Once, when activating the plugin, an integrity check is requested from our server (https://atecplugins.com/) – if you give your permission.
+* APCu extension enabled  
+
+== Third-Party Services ==
+
+=== Integrity check ===
+
+Once, when activating the plugin, an integrity check is requested from our server – if you give your permission.
+Source: https://atecplugins.com/
 Privacy policy: https://atecplugins.com/privacy-policy/
 
 == Installation ==
 
-1. Upload the plugin folder to the `/wp-content/plugins/` directory or through the `Plugins` menu.
-2. Activate the plugin through the `Plugins` menu in WordPress.
-3. Click "atec Cache APCu" link in admin menu bar.
-4. Enable Page-Cache in the `Settings` tab.
+1. Upload the plugin to <code>/wp-content/plugins/</code> or install via the WP admin panel.  
+2. Activate the plugin from the Plugins menu.
+3. Select "atec Cache APCu" link in admin menu bar.
+4. Enable Object-Cache and Page-Cache in the settings panel.
 
 == Frequently Asked Questions ==
 
@@ -52,8 +61,46 @@ If you use WP-CLI to run .php scripts, please set "apc.enable_cli=1" in your php
 - Is the page cache multisite compatibel?
 This plugin isn’t optimized for multisite environments. Since multisite setups require incorporating a blog ID — a feature not supported by this plugin — we recommend using our "mega-cache" plugin instead.
 
-- Is the page cache multi-language compatibel?
-This depends on the translation plugin being used. When translations are performed on the fly, the page or post ID remains unchanged, preventing "atec-cache-apcu" from detecting any differences. Please use our "mega-cache" plugin instead.
+- Is the page cache multi-language compatible?
+No. The page cache stores one copy per post/page ID, not per URL. Multilingual plugins (TranslatePress, WPML, Polylang, Weglot) serve every language of a post under the same ID, so all languages would share one cache entry. When one of these plugins is active, the page cache is switched off automatically. For multilingual sites please use our "mega-cache" plugin, which caches by URL. The object cache is not affected and works normally.
+
+= Does this work with WooCommerce? =
+Partly. Cart, checkout, and account pages are automatically excluded from the page cache.
+
+= Will this work on shared hosting? =
+Ye – if APCu is available. It is ideal for VPS or dedicated servers.
+
+= Can I use Redis or Memcached with this? =
+No. This plugin is APCu-only and does not require other memory caches.
+
+= What makes this faster than other solutions? =
+It uses pure APCu without network latency, with optimized logic for set/get/flush and auto-purging support.
+
+= How do I use DONOTCACHEPAGE to skip page caching for specific requests? =
+You can define the constant DONOTCACHEPAGE to prevent a page from being stored in the cache. To use it correctly, make sure it is defined early during WordPress execution — before output begins.
+
+For example, in a plugin or theme:
+
+<code>
+add_action('template_redirect', function() {
+	if ( is_page('thank-you') || is_user_logged_in() ) {
+		define('DONOTCACHEPAGE', true);
+	}
+});
+</code>
+
+This ensures the current request is processed normally but not stored in the page cache.
+
+Important:
+If a page has already been cached, this logic will not run — because the cached version is served before WordPress reaches your code. To apply new exclusions like this, make sure to purge the page cache after defining the logic.
+
+== ‘PRO’ Features ==
+
+- AOC Mode (Advanced Object Cache)
+Advanced Object Cache Mode – takes full advantage of APCu’s in-memory array support, eliminating unnecessary serialize()/unserialize() cycles and boosting PHP performance on every request.
+
+- APC Mode (Advanced Page Cache)
+Advanced Page Cache is a ‘PRO’-level optimization that activates earlier than regular page cache — before most WordPress logic even runs.
 
 == Screenshots ==
 
@@ -66,20 +113,284 @@ This depends on the translation plugin being used. When translations are perform
 
 == Changelog ==
 
+= 2.3.85 [2026.12.09] =
+* Add INIT::current_user_can('network'); mark MS gates / CONFIG::can_write for switch after 270130
+
+= 2.3.84 [2026.12.09] =
+* Sec: Cache APCu limited to super admins on multisite (network-wide object-cache / page-cache)
+
+= 2.3.83 [2026.12.08] =
+* Subsite-Admin fix
+
+= 2.3.82 [2026.12.08] =
+* Sec Fix kta1kri: wp-config.php writes restricted to super admins on multisite, memory limit validated, define values safely escaped
+
+= 2.3.81 [2026.12.01] =
+* Fix kta1kri: No multi lang plugins support
+
+= 2.3.80 [2026.11.26] =
+* Sec Fix kta1kri: oEmbed, trackback and rewrite endpoint views are no longer page-cached
+
+= 2.3.79 [2026.11.21] =
+* Sec Fix kta1kri
+
+= 2.3.78 [2026.09.25] =
+* new 50/50 style
+
+= 2.3.77 [2026.06.24] =
+* New CPANEL framework class
+
+= 2.3.76 [2026.06.20] =
+* Introduces $instructions
+
+= 2.3.75 [2026.04.29] =
+* OC => 2.0.9
+
+= 2.3.74 [2026.04.14] =
+* Fixed attribution issue
+
+= 2.3.73 [2026.04.12] =
+* PC salt update
+
+= 2.3.72 [2026.04.12] =
+* OC salt update
+
+= 2.3.71 [2026.03.23] =
+* Dashboard undefined issue
+
+= 2.3.70 [2026.03.18] =
+* Footer attribution
+
+= 2.3.69 [2026.01.21] =
+* SKIP:POST_PASSWORD
+
+= 2.3.68 [2026.01.05] =
+* Allow APCu Compatibility Check
+
+= 2.3.67 [2026.01.02] =
+* skipWoo
+
+= 2.3.66 [2026.01.02] =
+* New flush
+
+= 2.3.65 [2026.01.02] =
+* New flush
+
+= 2.3.64 [2026.01.02] =
+* new APCUIterator($pattern);
+
+= 2.3.63 [2026.01.02] =
+* new APCUIterator($pattern);
+
+= 2.3.62 [2025.12.09] =
+* WP 6.9 tested
+
+= 2.3.61 [2025.12.06] =
+* Minor fixes
+
+= 2.3.60 [2025.12.02] =
+* WP 6.9 tested
+
+= 2.3.59 [2025.12.02] =
+* WP 6.9 tested
+
+= 2.3.58 [2025.11.04] =
+* SVN cleanup
+
+= 2.3.57 [2025.11.04] =
+* Improved woo-skip
+
+= 2.3.56 [2025.10.21] =
+* @header(\'Vary: Accept-Encoding\');
+
+= 2.3.55 [2025.10.12] =
+* Fixed is_user_logged_in()
+
+= 2.3.54 [2025.10.11] =
+* Everest Forms FIX
+
+= 2.3.53 [2025.09.27] =
+* Plugin prefix fixed for all
+
+= 2.3.52 [2025.09.09] =
+* Fixed get_plugin_base_root on WIN
+
+= 2.3.51 [2025.08.10] =
+* SVN update and WP clean upload
+
+= 2.3.50 [2025.08.09] =
+* SVN WORKS
+
+= 2.3.44 [2025.08.09] =
+* SVN should work now
+
+= 2.3.43 [2025.08.09] =
+* SVN update
+
+= 2.3.42 [2025.08.09] =
+* SVN update
+
+= 2.3.41 [2025.08.09] =
+* SVN update
+
+= 2.3.40 [2025.08.09] =
+* Testing new SVN script
+
+= 2.3.39 [2025.08.09] =
+* Testing new SVN script
+
+= 2.3.38 [2025.08.06] =
+* get_plugin_base_root 👈 one level up
+
+= 2.3.37 [2025.08.06] =
+* Removed var_dump
+
+= 2.3.36 [2025.08.06] =
+* Fixed get_plugin_base_root on WIN
+
+= 2.3.35 [2025.08.03] =
+* Changes after review
+
+= 2.3.34 [2025.07.30] =
+* error_log removed
+
+= 2.3.33 [2025.07.30] =
+* WP_PLUGIN_DIR
+
+= 2.3.32 [2025.07.30] =
+* SVN update
+
+= 2.3.31 [2025.07.30] =
+* if (defined(\'DONOTCACHEPAGE\') && DONOTCACHEPAGE) return; // Skip serving cache
+
+= 2.3.30 [2025.07.23] =
+* Line 424 in INIT fixed
+
+= 2.3.29 [2025.07.22] =
+* Position of define( \'WP_CACHE\', true ); 
+
+= 2.3.28 [2025.07.22] =
+* define( \'WP_CACHE\', true ); // added by atec-Plugins
+
+= 2.3.27 [2025.07.22] =
+* Content-Length
+
+= 2.3.26 [2025.07.22] =
+* SVN update
+
+= 2.3.25 [2025.07.19] =
+* Framework changes, new ALIAS class
+* Respects DONOTCACHEPAGE constant — skips caching if defined on page.
+
+= 2.3.24 [2025.07.08] =
+* OC 2.0.6
+
+= 2.3.21 [2025.07.08] =
+* Fixed add/replace issue, updated flush() and flush_group(), Fixed admin_notice on enabling/disabling OC
+
+= 2.3.20 [2025.07.03] =
+* Framework change: Dashboard, SVG
+
+= 2.3.19 [2025.07.02] =
+* Fixed $cache in flush_cache
+
+= 2.3.18 [2025.06.28] =
+* Framework change: progress(); ALIAS class
+
+= 2.3.17 [2025.06.26] =
+* Framework change: Removed mixed ...$args
+
+= 2.3.16 [2025.06.26] =
+* Fixed set_p(..$expire)
+
+= 2.3.15 [2025.06.26] =
+* Framework change, admin_debug_all()
+
+= 2.3.14 [2025.06.26] =
+* Removed safe_unserialize and improved serializer handling
+
+= 2.3.13 [2025.06.25] =
+* Cleanup old MU ADV CACHE
+
+= 2.3.12 [2025.06.25] =
+* Fixed delete PC item
+
+= 2.3.11 [2025.06.25] =
+* Cleanup PC for v2.1
+
+= 2.3.10 [2025.06.25] =
+* Flushing opcache on install
+
+= 2.3.9 [2025.06.25] =
+* New PC install script and wp-config
+
+= 2.3.8 [2025.06.24] =
+* Fixed PC Flush and old OC / PC compatibility
+
+= 2.3.7 [2025.06.24] =
+* Framework change | License check improved
+
+= 2.3.5 [2025.06.19] =
+* Fixed LOADER for windows
+
+= 2.1.97 [2025.04.30] =
+* AWF now fully namespaced
+* Minor fixes and profiler tweak
+
+= 2.1.95 [2025.04.23] =
+* NAMESPACE implemented
+* Object cache logger upgrade
+
+= 2.1.94 [2025.04.23] =
+* before profiler_debug removed
+
+= 2.1.93 [2025.04.06] =
+* Framework change
+
+= 2.1.92 [2025.04.05] =
+* alloptions/cron fix
+
+= 2.1.91 [2025.04.03] =
+* New FS
+
+= 2.1.89 [2025.03.28] =
+* New OC enabling
+
+= 2.1.88 [2025.03.28] =
+* Always save settings
+
+= 2.1.86 [2025.03.16] =
+* New style.css and check.css
+
+= 2.1.85 [2025.03.14] =
+* wp_redirect(admin_url()
+
+= 2.1.84 [2025.03.07] =
+* Removed redirect
+
+= 2.1.83 [2025.03.07] =
+* OC 1.0.21
+
+= 2.1.82 [2025.03.07] =
+* define(\'ATEC_APCU_OC_VERSION\',\'1.0.16\');
+
+= 2.1.81 [2025.03.07] =
+* Fixed object caching (unserialize)
+
+= 2.1.80 [2025.03.07] =
+* Fixed post_type
+
 = 2.1.79 [2025.03.04] =
 * Framework changes
 
 = 2.1.78 [2025.03.03] =
 * New OC install routine
 
-= 2.1.77 [2025.03.02] =
-* New OC install routine
-
 = 2.1.76 [2025.02.28] =
 * atec_wpca_oc_stats
 
 = 2.1.75 [2025.02.26] =
-* add_action(\'init\', function() { @require(\'atec-cache-apcu-pcache-cb.php\'); 
+* add_action(\'init\', function() { require(\'atec-cache-apcu-pcache-cb.php\'); 
 
 = 2.1.74 [2025.02.24] =
 * Fixed callback
@@ -141,9 +452,6 @@ This depends on the translation plugin being used. When translations are perform
 = 2.1.55 [2025.02.03] =
 * Spanish translation
 
-= 2.1.54 [2025.02.03] =
-* Spanish translation
-
 = 2.1.53 [2025.02.03] =
 * includes/atec-cache-apcu-pcache-tools.php
 
@@ -156,19 +464,10 @@ This depends on the translation plugin being used. When translations are perform
 = 2.1.50 [2025.02.02] =
 * French translation by Stephane
 
-= 2.1.49 [2025.02.02] =
-* russian translation
-
-= 2.1.48 [2025.02.02] =
-* var_dump
-
 = 2.1.47 [2025.02.02] =
 * Framework changes (atec-check)
 
 = 2.1.46 [2025.02.02] =
-* Added settings sanitizing
-
-= 2.1.45 [2025.02.01] =
 * Added settings sanitizing
 
 = 2.1.44 [2025.01.29] =
@@ -204,9 +503,6 @@ This depends on the translation plugin being used. When translations are perform
 = 2.1.34 [2025.01.17] =
 * Check button replaced
 
-= 2.1.33 [2025.01.17] =
-* Check button replaced
-
 = 2.1.32 [2025.01.17] =
 * new atec-check
 
@@ -238,7 +534,7 @@ This depends on the translation plugin being used. When translations are perform
 * Fixed APcu Groups
 
 = 2.1.22 [2024.12.30] =
-* Fixed WP_APCU_KEY_SALT
+* Fixed ATEC_OC_KEY_SALT
 
 = 2.1.21 [2024.12.27] =
 * Advanced page cache
@@ -247,9 +543,6 @@ This depends on the translation plugin being used. When translations are perform
 * Fixed style sheet
 
 = 2.1.19 [2024.12.21] =
-* Clean up
-
-= 2.1.18 [2024.12.21] =
 * Clean up
 
 = 2.1.17 [2024.12.21] =
@@ -277,7 +570,7 @@ This depends on the translation plugin being used. When translations are perform
 * Improved plugin activation routine
 
 = 2.1.9 [2024.11.27] =
-* Cleanup routine moved up one level; Defined ATEC_WP_MEMORY_ADMIN_BAR
+* Cleanup routine moved up one level; Defined ATEC_admin_bar_memory
 
 = 2.1.8 [2024.11.23] =
 * Fixed admin Flush button
@@ -310,7 +603,7 @@ This depends on the translation plugin being used. When translations are perform
 = 2.0.10 [2024.10.09] =
 * new translation
 
-= 2.0.5, 2.0.6, 2.0.7, 2.0.8, 2.0.9 [2024.10.03] =
+= 2.0.6, 2.0.6, 2.0.7, 2.0.8, 2.0.9 [2024.10.03] =
 * new object-cache
 
 = 2.0.3, 2.0.4 [2024.10.01] =
@@ -343,9 +636,6 @@ This depends on the translation plugin being used. When translations are perform
 = 1.8.9, 1.9.0 [2024.08.08] =
 * license code, cache fix
 
-= 1.8.8 [2024.07.29] =
-* inline_style
-
 = 1.8.7 [2024.07.23] =
 * pcache_delete_all
 
@@ -370,12 +660,6 @@ This depends on the translation plugin being used. When translations are perform
 = 1.6.7 [2024.06.26] =
 * deploy
 
-= 1.6.5, 1.6.6 [2024.06.20] =
-* update
-
-= 1.6.4 [2024.06.16] =
-* update
-
 = 1.6.3 [2024.06.10] =
 * no more submenu
 
@@ -383,9 +667,6 @@ This depends on the translation plugin being used. When translations are perform
 * bug fix
 
 = 1.5.8, 1.5.9 [2024.06.07] =
-* atec-check
-
-= 1.5.7 [2024.06.06] =
 * atec-check
 
 = 1.5.6 [2024.06.05] =
@@ -405,14 +686,8 @@ This depends on the translation plugin being used. When translations are perform
 * translation
 
 = 1.5.1 [2024.05.23] =
-* PCache show debug
+* PCache fix & show debug
 * Cache product pages
-
-= 1.5 [2024.05.22] =
-* PCache fix
-
-= 1.4.9 [2024.05.21] =
-* false|string
 
 = 1.4.8 [2024.05.18] =
 * x-cache-enabled
@@ -424,17 +699,11 @@ This depends on the translation plugin being used. When translations are perform
 * new atec-wp-plugin-framework
 * new object_cache.php, Version: 1.2
 
-= 1.4.1 [2024.05.03] =
-* optimized
-
 = 1.4.0 [2024.04.29] =
 * register_activation_hook
 
 = 1.3.5 [2024.04.14] =
 * server info
-
-= 1.3.4 [2024.04.02] =
-* bug fix
 
 = 1.3.3 [2024.04.01] =
 * requestUrl | port
